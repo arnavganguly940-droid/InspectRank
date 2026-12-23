@@ -7,29 +7,24 @@ from dotenv import load_dotenv
 
 Base = declarative_base()
 
-
-# Find and load .env from the main project folder
+# Load local .env file if available
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 env_path = BASE_DIR / ".env"
 
-load_dotenv(dotenv_path=env_path, override=True)
+load_dotenv(dotenv_path=env_path)
 
-
-# Read database credentials
+# Read database credentials from environment variables
 DB_HOST = os.getenv("DB_HOST")
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 DB_NAME = os.getenv("DB_NAME")
-DB_PORT = os.getenv("DB_PORT")
+DB_PORT = os.getenv("DB_PORT", "3306")
 
+# Validate database credentials
+if not all([DB_HOST, DB_USER, DB_PASSWORD, DB_NAME]):
+    raise ValueError("Database credentials are missing. Check environment variables.")
 
-# STEP 3: Check whether password is available
-if not DB_PASSWORD:
-    raise ValueError("MySQL password not found. Check your .env file.")
-
-
-# STEP 4: Create MySQL connection URL
+# Create MySQL connection URL
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=DB_USER,
@@ -39,18 +34,16 @@ DATABASE_URL = URL.create(
     database=DB_NAME
 )
 
-
-# STEP 5: Create database engine
+# Create database engine
 engine = create_engine(
     DATABASE_URL,
-    echo=True
+    echo=False,
+    pool_pre_ping=True
 )
 
-
-# STEP 6: Create database sessions
+# Create database sessions
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
-
