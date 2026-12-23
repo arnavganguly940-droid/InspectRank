@@ -48,8 +48,7 @@ import {
   recordInspection,
 } from "./api";
 
-const API_URL = "http://127.0.0.1:8000";
-
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const INSPECTOR_COLORS = [
   "#2563eb", "#e05252", "#16a085", "#9b59b6",
   "#e67e22", "#0891b2", "#db2777", "#65a30d",
